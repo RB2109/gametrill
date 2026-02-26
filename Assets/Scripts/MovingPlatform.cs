@@ -1,5 +1,5 @@
-using System.Collections;
 using UnityEngine;
+using System.Collections;
 
 public class MovingPlatform : MonoBehaviour
 {
@@ -7,15 +7,16 @@ public class MovingPlatform : MonoBehaviour
     public Transform[] points;
 
     private int i;
-
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         transform.position = points[0].position;
     }
 
+    // Update is called once per frame
     void Update()
     {
-        if (Vector2.Distance(transform.position, points[i].position) < 0.01f)
+        if(Vector2.Distance(transform.position, points[i].position) < 0.01f)
         {
             i++;
             if (i == points.Length)
@@ -29,31 +30,26 @@ public class MovingPlatform : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if(collision.gameObject.tag == "Player")
         {
             collision.transform.SetParent(transform);
         }
     }
 
-    private void OnCollisionExit2D(Collision2D collision)
+   private void OnCollisionExit2D(Collision2D collision)
 {
     if (collision.gameObject.CompareTag("Player"))
     {
-        if (gameObject.activeInHierarchy) // only detach if still active
-        {
-            collision.transform.SetParent(null);
-        }
+        StartCoroutine(UnparentNextFrame(collision.transform));
     }
 }
 
 
-    private IEnumerator DetachPlayerNextFrame(Transform player)
-    {
-        yield return null; // wait one frame
-        if (player != null)
-        {
-            player.SetParent(null);
-        }
-    }
+
+private IEnumerator UnparentNextFrame(Transform player)
+{
+    yield return null; // wait one frame
+    player.SetParent(null);
 }
 
+}

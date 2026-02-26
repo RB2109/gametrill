@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "troll Game 1.slnx"
+    "dotnet.defaultSolution": "gametrill.slnx"
 }

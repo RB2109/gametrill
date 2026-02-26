@@ -1,62 +1,65 @@
 using System.Collections;
-
 using UnityEngine;
-using UnityEngine.InputSystem; // new Input System namespace
+using UnityEngine.UI;
+using UnityEngine.InputSystem; // Needed for InputAction
 
 public class Player : MonoBehaviour
 {
-    public int health = 1;
+    public int coins;
+    public int health = 100;
     public float moveSpeed = 5f;
     public float jumpForce = 10f;
     public Transform groundCheck;
     public float groundCheckRadius = 0.2f;
     public LayerMask groundLayer;
+    public Image HealthImage;
 
     private Rigidbody2D rb;
     private bool isGrounded;
-
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private PlayerInputActions inputActions;
 
     public int extraJumpValue = 1;
     private int extraJumps;
 
     // Input Actions
-    private PlayerInput playerInput;
-    private InputAction moveAction;
-    private InputAction jumpAction;
+    
+void Awake() 
+{ 
+    rb = GetComponent<Rigidbody2D>(); inputActions = new PlayerInputActions(); 
+}
+ void OnEnable() 
+ { 
+    inputActions.Enable();
+  }
+  void OnDisable() 
+  { 
+    inputActions.Disable();
+   }
 
-    void Awake()
+    void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
-
-        playerInput = GetComponent<PlayerInput>();
-
-        // Hook into Unity’s default preset
-        moveAction = playerInput.actions["Move"];
-        jumpAction = playerInput.actions["Jump"];
-    }
-
-    void Start()
-    {
         extraJumps = extraJumpValue;
     }
 
-    void Update()
+  void Update()
 {
-    // Movement
-    Vector2 moveInput = moveAction.ReadValue<Vector2>();
-    rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, rb.linearVelocity.y);
+    Debug.Log("Grounded: " + isGrounded);
 
-    if (isGrounded)
-    {
-        extraJumps = extraJumpValue;
-    }
+    // Read movement input
+Vector2 moveInput = inputActions.Player.Move.ReadValue<Vector2>(); 
+rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, rb.linearVelocity.y);
+ if (inputActions.Player.Jump.triggered && isGrounded) 
+ { 
+    rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce); 
+ }
 
     // Jump
-    if (jumpAction.triggered)
+    if (inputActions.Player.Jump.triggered)
     {
         if (isGrounded)
         {
@@ -70,17 +73,15 @@ public class Player : MonoBehaviour
     }
 
     SetAnimation(moveInput.x);
-
-    if(transform.position.y < -20f)
-        {
-            Die();
-        }
 }
-
 
     private void FixedUpdate()
     {
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer); 
+        if (isGrounded) 
+        { 
+            extraJumps = extraJumpValue;
+        }
     }
 
     private void SetAnimation(float moveInput)
@@ -100,19 +101,24 @@ public class Player : MonoBehaviour
                 animator.Play("Player_Fall");
         }
     }
-    
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
-        if (collision.gameObject.CompareTag("Damage"))
-        {
-            health -= 25;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            StartCoroutine(BlinkRed());
 
-            if (health <= 0)
-                Die();
+private void OnCollisionEnter2D(Collision2D collision)
+{
+    Debug.Log("Collided with: " + collision.gameObject.name);
+    if (collision.gameObject.CompareTag("Damage"))
+    {
+        Debug.Log("Hazard detected!");
+        health -= 25;
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        StartCoroutine(BlinkRed());
+
+        if (health <= 0)
+        {
+            Die();
         }
     }
+}
+
 
     private IEnumerator BlinkRed()
     {
@@ -121,8 +127,10 @@ public class Player : MonoBehaviour
         spriteRenderer.color = Color.white;
     }
 
-    public void Die()
+    private void Die()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("GameScene");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+        );
     }
 }
