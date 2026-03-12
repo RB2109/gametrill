@@ -1,12 +1,11 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.InputSystem; // Needed for InputAction
 
 public class Player : MonoBehaviour
 {
     public int coins;
-    public int health = 100;
+    public int health = 1;
     public float moveSpeed = 5f;
     public float jumpForce = 10f;
     public Transform groundCheck;
@@ -14,111 +13,126 @@ public class Player : MonoBehaviour
     public LayerMask groundLayer;
     public Image HealthImage;
 
+    public AudioClip jumpClip;
+    public AudioClip hurtClip;
+
     private Rigidbody2D rb;
     private bool isGrounded;
+
     private Animator animator;
+
     private SpriteRenderer spriteRenderer;
-    private PlayerInputActions inputActions;
+
+    private AudioSource audioSource;
 
     public int extraJumpValue = 1;
     private int extraJumps;
 
-    // Input Actions
-    
-void Awake() 
-{ 
-    rb = GetComponent<Rigidbody2D>(); inputActions = new PlayerInputActions(); 
-}
- void OnEnable() 
- { 
-    inputActions.Enable();
-  }
-  void OnDisable() 
-  { 
-    inputActions.Disable();
-   }
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        audioSource = GetComponent<AudioSource>();
+
         extraJumps = extraJumpValue;
     }
 
-  void Update()
-{
-    Debug.Log("Grounded: " + isGrounded);
-
-    // Read movement input
-Vector2 moveInput = inputActions.Player.Move.ReadValue<Vector2>(); 
-rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, rb.linearVelocity.y);
- if (inputActions.Player.Jump.triggered && isGrounded) 
- { 
-    rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce); 
- }
-
-    // Jump
-    if (inputActions.Player.Jump.triggered)
+    
+    void Update()
     {
+        float moveInput = Input.GetAxis("Horizontal");
+        rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+
+        if(rb.linearVelocityX != 0)
+        {
+            if (rb.linearVelocityX > 0)
+            {
+                spriteRenderer.flipX = false;
+            }
+            else
+            {
+                spriteRenderer.flipX = true;
+            }
+        }
+
         if (isGrounded)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            extraJumps = extraJumpValue;
         }
-        else if (extraJumps > 0)
+
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            extraJumps--;
+            if (isGrounded)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                PlaySFX(jumpClip);
+            }
+            else if (extraJumps > 0)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                extraJumps--;
+                PlaySFX(jumpClip);
+            }
+        }
+
+        SetAnimation(moveInput);
+
+        HealthImage.fillAmount = health / 100f;
+
+        if(transform.position.y < -10)
+        {
+            Die();
         }
     }
 
-    SetAnimation(moveInput.x);
-}
-
     private void FixedUpdate()
     {
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer); 
-        if (isGrounded) 
-        { 
-            extraJumps = extraJumpValue;
-        }
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
     private void SetAnimation(float moveInput)
     {
         if (isGrounded)
         {
-            if (moveInput == 0)
+            if(moveInput == 0)
+            {
                 animator.Play("Player_Idle");
+            }
             else
+            {
                 animator.Play("Player_Run");
+            }
         }
         else
         {
-            if (rb.linearVelocity.y > 0)
+            if(rb.linearVelocityY > 0)
+            {
                 animator.Play("Player_Jump");
+            }
             else
+            {
                 animator.Play("Player_Fall");
+            }
         }
     }
 
-private void OnCollisionEnter2D(Collision2D collision)
-{
-    Debug.Log("Collided with: " + collision.gameObject.name);
-    if (collision.gameObject.CompareTag("Damage"))
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        Debug.Log("Hazard detected!");
-        health -= 25;
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-        StartCoroutine(BlinkRed());
-
-        if (health <= 0)
+        if(collision.gameObject.tag == "Damage")
         {
-            Die();
+            PlaySFX(hurtClip);
+            health -= 25;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            StartCoroutine(BlinkRed());
+
+            if (health <= 0)
+            {
+                Die();
+            }
         }
     }
-}
-
 
     private IEnumerator BlinkRed()
     {
@@ -129,8 +143,13 @@ private void OnCollisionEnter2D(Collision2D collision)
 
     private void Die()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(
-            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
-        );
+        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+    }
+
+    public void PlaySFX(AudioClip audioClip, float volume = 1f)
+    {
+        audioSource.clip = audioClip;
+        audioSource.volume = volume;
+        audioSource.Play();
     }
 }

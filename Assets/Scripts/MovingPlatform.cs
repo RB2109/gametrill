@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 
 public class MovingPlatform : MonoBehaviour
 {
@@ -36,20 +35,11 @@ public class MovingPlatform : MonoBehaviour
         }
     }
 
-   private void OnCollisionExit2D(Collision2D collision)
-{
-    if (collision.gameObject.CompareTag("Player"))
+    private void OnCollisionExit2D(Collision2D collision)
     {
-        StartCoroutine(UnparentNextFrame(collision.transform));
+        if (collision.gameObject.tag == "Player")
+        {
+            collision.transform.SetParent(null);
+        }
     }
-}
-
-
-
-private IEnumerator UnparentNextFrame(Transform player)
-{
-    yield return null; // wait one frame
-    player.SetParent(null);
-}
-
 }
