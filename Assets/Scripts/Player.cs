@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class Player : MonoBehaviour
 {
     public int coins;
-    public int health = 1;
+    public int health = 100;
     public float moveSpeed = 5f;
     public float jumpForce = 10f;
     public Transform groundCheck;
@@ -15,6 +15,13 @@ public class Player : MonoBehaviour
 
     public AudioClip jumpClip;
     public AudioClip hurtClip;
+
+    [Header("Shooting")]
+    public GameObject bulletPrefab;
+    //public Vector3 firePoint;
+    public float fireRate;
+
+    private float fireTimer;
 
     private Rigidbody2D rb;
     private bool isGrounded;
@@ -73,6 +80,7 @@ public class Player : MonoBehaviour
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
                 extraJumps--;
+                //extraJumpValue = 1;
                 PlaySFX(jumpClip);
             }
         }
@@ -85,6 +93,8 @@ public class Player : MonoBehaviour
         {
             Die();
         }
+
+        
     }
 
     private void FixedUpdate()
@@ -152,4 +162,36 @@ public class Player : MonoBehaviour
         audioSource.volume = volume;
         audioSource.Play();
     }
+
+    public void addExtraJumps()
+    {
+        extraJumps++;
+    }
+
+    // private void HandleShooting()
+    // {
+    //     fireTimer -= Time.deltaTime;
+
+    //     if(Input.GetMouseButton(0) && fireTimer <= 0f)
+    //     {
+    //         Shoot();
+    //         fireTimer = fireRate;
+    //     }
+    // }
+
+    // private void Shoot()
+    // {
+    //     GameObject bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+
+    //     Bullet bulletScript = bullet.GetComponent<Bullet>();
+
+    //     if (spriteRenderer.flipX)
+    //     {
+    //         bulletScript.SetDirection(Vector2.left);
+    //     }
+    //     else
+    //     {
+    //         bulletScript.SetDirection(Vector2.right);
+    //     }
+    // }
 }

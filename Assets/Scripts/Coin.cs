@@ -1,8 +1,15 @@
 using UnityEngine;
+using TMPro;
 
 public class Coin : MonoBehaviour
 {
     public AudioClip coinClip;
+    private TextMeshProUGUI coinText;
+
+    private void Start()
+    {
+        coinText = GameObject.FindWithTag("CoinText").GetComponent<TextMeshProUGUI>();
+    }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -15,8 +22,12 @@ public class Coin : MonoBehaviour
             if(player.coins == 5)
             {
                 player.extraJumpValue++;
+                player.addExtraJumps();
                 player.coins = 0;
             }
+
+            coinText.text = player.coins.ToString();
+            //coinText.text = player.coins;
 
             Destroy(gameObject);
         }
