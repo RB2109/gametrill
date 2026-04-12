@@ -79,7 +79,7 @@ public class Player : MonoBehaviour
 
         SetAnimation(moveInput);
 
-        HealthImage.fillAmount = health / 100f;
+        // HealthImage.fillAmount = health / 100f;
 
         if(transform.position.y < -10)
         {
