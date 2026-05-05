@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,17 +12,18 @@ public class Player : MonoBehaviour
     public Transform groundCheck;
     public float groundCheckRadius = 0.2f;
     public LayerMask groundLayer;
-    public Image HealthImage;
+    // public Image HealthImage;
 
     public AudioClip jumpClip;
     public AudioClip hurtClip;
+    public Timer timer;
 
-    [Header("Shooting")]
-    public GameObject bulletPrefab;
-    //public Vector3 firePoint;
-    public float fireRate;
+    // [Header("Shooting")]
+    // public GameObject bulletPrefab;
+    // //public Vector3 firePoint;
+    // public float fireRate;
 
-    private float fireTimer;
+    // private float fireTimer;
 
     private Rigidbody2D rb;
     private bool isGrounded;
@@ -49,6 +51,7 @@ public class Player : MonoBehaviour
     
     void Update()
     {
+       UnityEngine.Debug.Log($"ril{isGrounded}");
         float moveInput = Input.GetAxis("Horizontal");
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
 
@@ -153,6 +156,7 @@ public class Player : MonoBehaviour
 
     private void Die()
     {
+        timer.ResetTimer();
         UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 
